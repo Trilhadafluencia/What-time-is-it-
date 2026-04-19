@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Morning Routine — Trilha da Fluência</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:#f4f8fb;color:#0a2742;min-height:100vh}
+
+/* ── AUTH ── */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+.auth-box{background:#fff;border-radius:20px;border:1.5px solid #a8c4dc;padding:2.5rem 2rem;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(10,39,66,.12)}
+.auth-logo{text-align:center;margin-bottom:2rem}
+.auth-logo .trilha{color:#b88a4d;font-size:11px;font-family:sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.25em;margin-bottom:8px}
+.auth-logo h1{font-size:1.4rem;font-weight:700;color:#0a2742;margin-bottom:4px}
+.auth-logo p{color:#a8c4dc;font-size:.85rem;font-style:italic;font-family:sans-serif}
+.auth-tabs{display:flex;border-bottom:1px solid #a8c4dc40;margin-bottom:1.5rem}
+.auth-tab{flex:1;padding:.7rem;background:none;border:none;font-weight:700;font-size:.82rem;cursor:pointer;font-family:sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#aaa;border-bottom:3px solid transparent;transition:all .2s}
+.auth-tab.active{color:#0a2742;border-bottom-color:#0a2742}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.72rem;font-weight:700;font-family:sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;color:#64748b}
+.form-group input{width:100%;padding:.65rem .85rem;border:1.5px solid #a8c4dc;border-radius:10px;font-size:.9rem;outline:none;font-family:sans-serif;background:#fff;transition:border .2s;color:#0a2742}
+.form-group input:focus{border-color:#0a2742}
+.btn-auth{width:100%;padding:.75rem;background:#0a2742;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:sans-serif;text-transform:uppercase;transition:all .2s}
+.btn-auth:hover{background:#b88a4d}
+.auth-err{background:#fdf0ed;border:1.5px solid #a61e00;border-radius:10px;padding:.6rem 1rem;font-size:.82rem;color:#a61e00;margin-bottom:1rem;font-family:sans-serif;display:none}
+
+/* ── APP ── */
+#app-screen{display:none}
+
+/* ── HEADER ── */
+header{background:#0a2742;padding:3rem 1.5rem 2.5rem;text-align:center;border-bottom:8px solid #b88a4d;position:relative}
+.header-user{position:absolute;top:1rem;right:1.5rem;display:flex;align-items:center;gap:.75rem}
+.h-username{color:#a8c4dc;font-size:.8rem;font-family:sans-serif;font-weight:700}
+.btn-out{padding:5px 12px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:.75rem;cursor:pointer;font-family:sans-serif;font-weight:700}
+.btn-out:hover{background:rgba(255,255,255,.2)}
+.h-trilha{color:#b88a4d;font-size:11px;font-family:sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.3em;margin-bottom:12px}
+.h-title{color:#fff;font-size:clamp(2rem,6vw,3.5rem);font-weight:700;margin-bottom:8px}
+.h-sub{color:#a8c4dc;font-style:italic;font-size:1rem;font-family:sans-serif}
+
+/* ── NAV ── */
+nav{background:#fff;border-bottom:1px solid #e0e8f0;overflow-x:auto;box-shadow:0 2px 8px rgba(10,39,66,.06);position:sticky;top:0;z-index:30}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;justify-content:center}
+.tab-btn{display:flex;align-items:center;gap:6px;padding:16px 24px;background:none;border:none;border-bottom:3px solid transparent;color:rgba(10,39,66,.4);font-weight:700;cursor:pointer;font-size:.82rem;font-family:sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;transition:all .2s}
+.tab-btn.active{color:#0a2742;border-bottom-color:#0a2742}
+.tab-btn svg{width:18px;height:18px}
+
+/* ── MAIN ── */
+main{max-width:900px;margin:0 auto;padding:2.5rem 1rem 5rem}
+
+/* ── SHADOWING ── */
+.shadow-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+@media(max-width:700px){.shadow-grid{grid-template-columns:1fr}}
+.objective-box{background:#fff;border-radius:12px;padding:1.2rem;border:1px solid rgba(168,196,220,.4);box-shadow:0 2px 8px rgba(10,39,66,.05);margin-bottom:1.2rem}
+.obj-title{display:flex;align-items:center;gap:.5rem;font-weight:700;color:#0a2742;margin-bottom:.4rem;font-family:sans-serif;font-size:.9rem}
+.obj-txt{color:rgba(10,39,66,.75);font-size:.88rem;font-family:sans-serif;line-height:1.6}
+.video-wrap{position:relative;width:100%;padding-top:56.25%;background:#0a2742;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(10,39,66,.15)}
+.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none}
+.transcript-box{background:#fff;border-radius:0 12px 12px 40px;padding:2rem;box-shadow:0 2px 15px -3px rgba(10,39,66,.08);border:1px solid rgba(168,196,220,.2);border-top:4px solid #b88a4d}
+.transcript-hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid rgba(168,196,220,.2)}
+.transcript-title{font-weight:700;font-size:1.1rem;color:#0a2742}
+.toggle-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .2s;font-family:sans-serif}
+.toggle-btn.show{background:#0a2742;color:#fff;border-color:#0a2742}
+.toggle-btn.hide{background:#f4f8fb;color:#0a2742;border-color:rgba(168,196,220,.5)}
+.transcript-scroll{max-height:420px;overflow-y:auto;padding-right:.5rem;scrollbar-width:thin;scrollbar-color:#a8c4dc transparent}
+.t-line{display:flex;gap:.85rem;align-items:flex-start;margin-bottom:1.2rem}
+.t-time{color:#b88a4d;font-family:'Courier New',monospace;font-size:.85rem;font-weight:700;padding-top:2px;flex-shrink:0}
+.t-en{color:#0a2742;font-size:.95rem;line-height:1.6;font-weight:500;font-family:sans-serif}
+.t-pt{color:rgba(10,39,66,.55);font-style:italic;font-size:.85rem;line-height:1.5;border-left:2px solid #a8c4dc;padding-left:.6rem;margin-top:.3rem;font-family:sans-serif;overflow:hidden;transition:all .3s}
+.t-pt.hidden{max-height:0;margin-top:0;opacity:0}
+.t-pt.visible{max-height:60px;opacity:1}
+
+/* ── SECTION CARD ── */
+.section-card{background:#fff;border-radius:16px;padding:2rem;box-shadow:0 2px 15px -3px rgba(10,39,66,.08);border:1px solid #e0e8f0}
+.section-hdr{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.section-hdr svg{color:#b88a4d;flex-shrink:0}
+.section-title{font-size:1.6rem;font-weight:700;color:#0a2742}
+.section-desc{color:rgba(10,39,66,.7);font-size:.9rem;font-family:sans-serif;margin-bottom:1.8rem;line-height:1.6}
+
+/* ── QUIZ ── */
+.quiz-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:600px){.quiz-grid{grid-template-columns:1fr}}
+.quiz-q{background:#f4f8fb;border:1px solid rgba(168,196,220,.4);border-radius:12px;padding:1.4rem}
+.quiz-q-title{font-weight:700;color:#0a2742;font-size:.92rem;margin-bottom:1rem;font-family:sans-serif;line-height:1.4}
+.quiz-option{display:flex;align-items:center;gap:.65rem;padding:.65rem .85rem;border-radius:8px;border:1.5px solid rgba(168,196,220,.3);margin-bottom:.5rem;cursor:pointer;transition:all .2s;font-family:sans-serif;font-size:.88rem;color:#0a2742}
+.quiz-option:hover{border-color:#0a2742}
+.quiz-option.selected{background:#fff;border-color:#0a2742;box-shadow:0 1px 4px rgba(10,39,66,.1)}
+.quiz-option.correct{background:#edfdf4;border-color:#16a34a;color:#16a34a}
+.quiz-option.wrong{background:#fdf0ed;border-color:#a61e00;color:#a61e00}
+.quiz-option input[type=radio]{accent-color:#0a2742;width:16px;height:16px;flex-shrink:0}
+
+/* ── WRITTEN ── */
+.written-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:600px){.written-grid{grid-template-columns:1fr}}
+.written-q{display:flex;flex-direction:column;gap:.5rem}
+.written-q label{font-weight:700;color:#0a2742;font-size:.9rem;font-family:sans-serif}
+.written-q input,.written-q textarea{background:#f4f8fb;border:1.5px solid rgba(168,196,220,.5);border-radius:8px;padding:.65rem .85rem;font-size:.88rem;outline:none;font-family:sans-serif;color:#0a2742;transition:border .2s}
+.written-q input:focus,.written-q textarea:focus{border-color:#0a2742}
+.written-q textarea{resize:none;height:88px;line-height:1.5}
+.full{grid-column:1/-1}
+
+/* ── SUBMIT BTN ── */
+.submit-wrap{display:flex;justify-content:flex-end;margin-top:1.5rem}
+.btn-submit{display:flex;align-items:center;gap:8px;background:#0a2742;color:#fff;padding:.75rem 2rem;border-radius:12px;font-weight:700;font-size:.9rem;cursor:pointer;border:none;font-family:sans-serif;transition:all .2s;box-shadow:0 2px 8px rgba(10,39,66,.2)}
+.btn-submit:hover{background:#a61e00}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed}
+
+/* ── FEEDBACK ── */
+.fb-success{background:#edfdf4;border:1.5px solid #16a34a;border-radius:10px;padding:.75rem 1rem;font-size:.85rem;color:#16a34a;font-family:sans-serif;font-weight:700;margin-top:.75rem;display:none;align-items:center;gap:.5rem}
+.fb-success.show{display:flex}
+.fb-error{background:#fdf0ed;border:1.5px solid #a61e00;border-radius:10px;padding:.75rem 1rem;font-size:.85rem;color:#a61e00;font-family:sans-serif;font-weight:700;margin-top:.75rem;display:none;align-items:center;gap:.5rem}
+.fb-error.show{display:flex}
+
+/* ── QUIZ RESULTS ── */
+.quiz-result-box{background:#0a2742;border-radius:12px;padding:1.2rem 1.5rem;text-align:center;color:#fff;margin-top:1.2rem}
+.quiz-score{font-size:2rem;font-weight:700;margin-bottom:.25rem}
+.quiz-score-lbl{font-size:.8rem;font-family:sans-serif;color:#a8c4dc}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:#0a2742;color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;font-family:sans-serif;font-weight:700;box-shadow:0 4px 16px rgba(10,39,66,.3);z-index:100;opacity:0;transition:opacity .4s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* ── SECTION ACCENT ── */
+.accent-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem}
+.accent-line{width:6px;height:32px;background:#b88a4d;border-radius:4px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════
+     ⚙️ CONFIGURAÇÃO DA AULA
+══════════════════════════ -->
+<script>
+const AULA_ID = "morning_routine"; // ID único desta aula no Firebase
+
+const QUIZ_ANSWERS = { q1:1, q2:0, q3:1, q4:1 }; // respostas corretas (índice 0,1,2)
+
+const TRANSCRIPT = [
+  { time:"00:00", en:"Hi everyone, and welcome back to my channel!", pt:"Olá a todos e bem-vindos de volta ao meu canal!" },
+  { time:"00:05", en:"Today, I am going to share my complete morning routine with you.", pt:"Hoje, vou compartilhar a minha rotina matinal completa com vocês." },
+  { time:"00:10", en:"Having a good morning routine helps me stay productive and positive all day.", pt:"Ter uma boa rotina matinal ajuda-me a manter produtivo e positivo o dia todo." },
+  { time:"00:18", en:"I usually wake up very early, around 6:00 AM.", pt:"Eu costumo acordar muito cedo, por volta das 6:00 da manhã." },
+  { time:"00:24", en:"I don't check my phone right away. Instead, I open the curtains to let the natural light in.", pt:"Eu não olho para o telemóvel imediatamente. Em vez disso, abro as cortinas para deixar a luz natural entrar." },
+  { time:"00:32", en:"The very first thing I do is drink a large glass of water to hydrate my body.", pt:"A primeiríssima coisa que faço é beber um copo grande de água para hidratar o meu corpo." },
+  { time:"00:40", en:"Then, I move to the living room and do some light stretching or yoga for about 15 minutes.", pt:"Depois, vou para a sala de estar e faço alongamentos leves ou ioga durante cerca de 15 minutos." },
+  { time:"00:50", en:"This helps me wake up my muscles and feel more energized.", pt:"Isso ajuda a despertar os meus músculos e a sentir-me mais energizado." },
+  { time:"00:58", en:"After my workout, I take a quick shower and get dressed for the day.", pt:"Após o exercício, tomo um banho rápido e visto-me para o dia." },
+  { time:"01:10", en:"I like to pick my clothes the night before, so I don't waste time in the morning.", pt:"Gosto de escolher as minhas roupas na noite anterior, para não perder tempo de manhã." },
+  { time:"01:18", en:"Next, I head to the kitchen to prepare breakfast.", pt:"Em seguida, vou para a cozinha preparar o pequeno-almoço." },
+  { time:"01:25", en:"I always have breakfast because it's the most important meal of the day.", pt:"Eu tomo sempre o pequeno-almoço porque é a refeição mais importante do dia." },
+  { time:"01:32", en:"I usually eat a bowl of oatmeal with fresh fruit and drink a cup of black coffee.", pt:"Geralmente como uma tigela de aveia com frutas frescas e bebo uma chávena de café preto." },
+  { time:"01:42", en:"While I eat, I like to read a few pages of a book or listen to a podcast.", pt:"Enquanto como, gosto de ler algumas páginas de um livro ou ouvir um podcast." },
+  { time:"01:52", en:"Around 7:30 AM, I sit at my desk and write down my top three goals for the day.", pt:"Por volta das 7:30 da manhã, sento-me na minha secretária e anoto os meus três principais objetivos para o dia." },
+  { time:"02:05", en:"Finally, I check my emails and start working at 8:00 AM.", pt:"Finalmente, verifico os meus e-mails e começo a trabalhar às 8:00 da manhã." },
+  { time:"02:12", en:"That's it! What does your morning routine look like? Let me know in the comments!", pt:"É isso! Como é a sua rotina matinal? Diga-me nos comentários!" }
+];
+
+const QUIZ_QUESTIONS = [
+  { id:"q1", text:"1. What time does the person usually wake up?", options:["Around 5:00 AM","Around 6:00 AM","Around 8:00 AM"] },
+  { id:"q2", text:"2. What is the very first thing they do?", options:["Drink a glass of water","Check emails","Take a quick shower"] },
+  { id:"q3", text:"3. How long do they stretch?", options:["For about 5 minutes","For about 15 minutes","For about 30 minutes"] },
+  { id:"q4", text:"4. What do they usually have for breakfast?", options:["Eggs and bacon","Oatmeal and black coffee","Pancakes and tea"] },
+];
+
+const WRITTEN_QUESTIONS = [
+  { id:"w1", label:"1. Do you wake up early or late?",         type:"input",    placeholder:"Write your answer here..." },
+  { id:"w2", label:"2. What time do you usually wake up?",     type:"input",    placeholder:"Write your answer here..." },
+  { id:"w3", label:"3. Are you tired in the morning?",         type:"input",    placeholder:"Write your answer here..." },
+  { id:"w4", label:"4. Do you exercise in the morning?",       type:"input",    placeholder:"Write your answer here..." },
+  { id:"w5", label:"5. Describe what you usually have for breakfast:", type:"textarea", placeholder:"I usually eat...", full:true },
+];
+
+const VIDEO_URL = "https://www.youtube.com/embed/dQw4w9WgXcQ"; // substitua pelo vídeo real
+</script>
+<!-- ══════════════════════════
+     🚫 NÃO EDITE ABAIXO
+══════════════════════════ -->
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="trilha">Trilha da Fluência</div>
+      <h1>Morning Routine</h1>
+      <p>Video Class · Level A1/A2</p>
+    </div>
+    <div id="auth-err" class="auth-err"></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuth('login',this)">Entrar</button>
+      <button class="auth-tab" onclick="switchAuth('register',this)">Cadastrar</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>Email</label><input type="email" id="l-email" placeholder="seu@email.com"/></div>
+      <div class="form-group"><label>Senha</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="btn-auth" onclick="doLogin()">Entrar</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="form-group"><label>Nome</label><input type="text" id="r-name" placeholder="Seu nome"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="r-email" placeholder="seu@email.com"/></div>
+      <div class="form-group"><label>Senha</label><input type="password" id="r-pass" placeholder="mínimo 6 caracteres"/></div>
+      <button class="btn-auth" onclick="doRegister()">Criar conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="toast" id="toast"></div>
+
+  <header>
+    <div class="header-user">
+      <span class="h-username" id="h-username"></span>
+      <button class="btn-out" onclick="doLogout()">Sair</button>
+    </div>
+    <div class="h-trilha">Trilha da Fluência</div>
+    <h1 class="h-title">Morning Routine</h1>
+    <p class="h-sub">Video Class — Level A1/A2</p>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" onclick="showTab('shadowing',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        Shadowing
+      </button>
+      <button class="tab-btn" onclick="showTab('quiz',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="M3 17h6m-6-4h6M13 5h8M13 9h8M13 13h8M13 17h8"/></svg>
+        Quiz
+      </button>
+      <button class="tab-btn" onclick="showTab('written',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Written Practice
+      </button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- SHADOWING -->
+    <div id="tab-shadowing">
+      <div class="shadow-grid">
+        <div>
+          <div class="accent-bar">
+            <div class="accent-line"></div>
+            <h2 style="font-size:1.5rem;font-weight:700;color:#0a2742">Shadowing Practice</h2>
+          </div>
+          <div class="objective-box">
+            <div class="obj-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a61e00" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Objetivo:
+            </div>
+            <p class="obj-txt">Ouça e repita. Tente falar ao mesmo tempo que o vídeo para melhorar seu ritmo, pronúncia e entonação.</p>
+          </div>
+          <div class="video-wrap">
+            <iframe src="${VIDEO_URL}" title="Morning Routine" allowfullscreen></iframe>
+          </div>
+        </div>
+        <div>
+          <div class="transcript-box">
+            <div class="transcript-hdr">
+              <span class="transcript-title">[Transcription]</span>
+              <button class="toggle-btn hide" id="toggle-btn" onclick="toggleTranslation()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                Ver Tradução
+              </button>
+            </div>
+            <div class="transcript-scroll" id="transcript-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="tab-quiz" style="display:none">
+      <div class="section-card">
+        <div class="section-hdr">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b88a4d" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="M3 17h6m-6-4h6M13 5h8M13 9h8M13 13h8M13 17h8"/></svg>
+          <h2 class="section-title">Comprehension Quiz</h2>
+        </div>
+        <p class="section-desc">Choose the correct answer based on the video:</p>
+        <div class="quiz-grid" id="quiz-container"></div>
+        <div id="quiz-result" style="display:none" class="quiz-result-box">
+          <div class="quiz-score" id="quiz-score-txt"></div>
+          <div class="quiz-score-lbl">respostas corretas</div>
+        </div>
+        <div class="submit-wrap">
+          <button class="btn-submit" id="quiz-submit-btn" onclick="submitQuiz()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Submit Quiz
+          </button>
+        </div>
+        <div class="fb-success" id="quiz-fb-ok">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Quiz enviado com sucesso!
+        </div>
+      </div>
+    </div>
+
+    <!-- WRITTEN -->
+    <div id="tab-written" style="display:none">
+      <div class="section-card">
+        <div class="section-hdr">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a2742" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <h2 class="section-title">Written Practice</h2>
+        </div>
+        <p class="section-desc">Now it's your turn! Answer the questions below about your own morning routine:</p>
+        <div class="written-grid" id="written-container"></div>
+        <div class="submit-wrap">
+          <button class="btn-submit" id="written-submit-btn" onclick="submitWritten()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Submit Writing
+          </button>
+        </div>
+        <div class="fb-success" id="written-fb-ok">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Respostas enviadas com sucesso!
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyCddebKy1XpbFjrP7DPMRt0v7l3W_5LYHc",
+  authDomain:        "trilha-da-fluencia.firebaseapp.com",
+  projectId:         "trilha-da-fluencia",
+  storageBucket:     "trilha-da-fluencia.firebasestorage.app",
+  messagingSenderId: "1058686144963",
+  appId:             "1:1058686144963:web:247715a6e9801a19d0ed76"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth  = getAuth(fbApp);
+const db    = getFirestore(fbApp);
+
+let currentUser  = null;
+let quizAnswers  = {};
+let quizSubmitted= false;
+let showTrans    = false;
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg="✓ Guardado!") {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ── AUTH ──────────────────────────────────────────────────────────
+window.switchAuth = (tab, btn) => {
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('login-form').style.display    = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+  document.getElementById('auth-err').style.display = 'none';
+};
+
+window.doLogin = async () => {
+  try {
+    await signInWithEmailAndPassword(auth,
+      document.getElementById('l-email').value.trim(),
+      document.getElementById('l-pass').value);
+  } catch(e) {
+    showAuthErr(e.code==='auth/invalid-credential'?'Email ou senha incorretos.':'Erro ao entrar.');
+  }
+};
+
+window.doRegister = async () => {
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass  = document.getElementById('r-pass').value;
+  if (!name) { showAuthErr('Informe seu nome.'); return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    await updateProfile(cred.user, { displayName: name });
+    await setDoc(doc(db,"users",cred.user.uid), { name, email, createdAt: new Date().toISOString() });
+  } catch(e) {
+    showAuthErr(e.code==='auth/email-already-in-use'?'Email já cadastrado.':
+                e.code==='auth/weak-password'?'Senha: mínimo 6 caracteres.':'Erro ao cadastrar.');
+  }
+};
+
+window.doLogout = () => signOut(auth);
+function showAuthErr(msg) {
+  const el=document.getElementById('auth-err');
+  el.textContent=msg; el.style.display='block';
+}
+
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('auth-screen').style.display='none';
+    document.getElementById('app-screen').style.display='block';
+    document.getElementById('h-username').textContent=user.displayName||user.email;
+    buildTranscript();
+    buildQuiz();
+    buildWritten();
+    await loadSaved();
+  } else {
+    currentUser=null;
+    document.getElementById('auth-screen').style.display='flex';
+    document.getElementById('app-screen').style.display='none';
+  }
+});
+
+// ── LOAD SAVED ────────────────────────────────────────────────────
+async function loadSaved() {
+  try {
+    const snap = await getDoc(doc(db, AULA_ID, currentUser.uid));
+    if (!snap.exists()) return;
+    const data = snap.data();
+
+    // Restore quiz
+    if (data.quiz) {
+      quizAnswers   = data.quiz.answers||{};
+      quizSubmitted = true;
+      Object.entries(quizAnswers).forEach(([qId, chosen]) => {
+        document.querySelectorAll(`input[name="${qId}"]`).forEach((inp,i)=>{
+          if(i===chosen) { inp.checked=true; inp.closest('.quiz-option').classList.add(i===QUIZ_ANSWERS[qId]?'correct':'wrong'); }
+        });
+      });
+      document.getElementById('quiz-result').style.display='block';
+      const score=Object.entries(quizAnswers).filter(([k,v])=>v===QUIZ_ANSWERS[k]).length;
+      document.getElementById('quiz-score-txt').textContent=`${score} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-submit-btn').disabled=true;
+      document.getElementById('quiz-fb-ok').classList.add('show');
+    }
+
+    // Restore written
+    if (data.written) {
+      Object.entries(data.written).forEach(([id,val])=>{
+        const el=document.getElementById(id);
+        if(el) el.value=val;
+      });
+      document.getElementById('written-fb-ok').classList.add('show');
+      document.getElementById('written-submit-btn').textContent='Update Writing';
+    }
+  } catch(e) { console.warn(e); }
+}
+
+// ── TABS ──────────────────────────────────────────────────────────
+window.showTab = (id, btn) => {
+  ['shadowing','quiz','written'].forEach(t=>document.getElementById('tab-'+t).style.display='none');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).style.display='block';
+  btn.classList.add('active');
+};
+
+// ── TRANSCRIPT ────────────────────────────────────────────────────
+function buildTranscript() {
+  const list=document.getElementById('transcript-list');
+  // Replace iframe src
+  document.querySelector('.video-wrap iframe').src=VIDEO_URL;
+  list.innerHTML=TRANSCRIPT.map(line=>`
+    <div class="t-line">
+      <span class="t-time">[${line.time}]</span>
+      <div>
+        <p class="t-en">${line.en}</p>
+        <p class="t-pt hidden">${line.pt}</p>
+      </div>
+    </div>`).join('');
+}
+
+window.toggleTranslation = () => {
+  showTrans=!showTrans;
+  document.querySelectorAll('.t-pt').forEach(el=>{
+    el.classList.toggle('hidden',!showTrans);
+    el.classList.toggle('visible',showTrans);
+  });
+  const btn=document.getElementById('toggle-btn');
+  btn.className='toggle-btn '+(showTrans?'show':'hide');
+  btn.innerHTML=showTrans
+    ?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg> Ocultar Tradução'
+    :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Ver Tradução';
+};
+
+// ── BUILD QUIZ ────────────────────────────────────────────────────
+function buildQuiz() {
+  const c=document.getElementById('quiz-container');
+  c.innerHTML=QUIZ_QUESTIONS.map(q=>`
+    <div class="quiz-q">
+      <p class="quiz-q-title">${q.text}</p>
+      ${q.options.map((opt,i)=>`
+        <label class="quiz-option">
+          <input type="radio" name="${q.id}" value="${i}" onchange="quizSelect('${q.id}',${i})"/>
+          ${opt}
+        </label>`).join('')}
+    </div>`).join('');
+}
+
+window.quizSelect = (qId, idx) => {
+  if (quizSubmitted) return;
+  quizAnswers[qId]=idx;
+  document.querySelectorAll(`label[class*='quiz-option']`).forEach(l=>{
+    const inp=l.querySelector('input');
+    if(inp.name===qId) l.classList.toggle('selected', inp.value==idx && inp.checked);
+  });
+};
+
+window.submitQuiz = async () => {
+  if (Object.keys(quizAnswers).length < QUIZ_QUESTIONS.length) {
+    toast('Responda todas as perguntas antes de enviar!'); return;
+  }
+  quizSubmitted=true;
+  const score=Object.entries(quizAnswers).filter(([k,v])=>v===QUIZ_ANSWERS[k]).length;
+
+  // Show correct/wrong
+  QUIZ_QUESTIONS.forEach(q=>{
+    document.querySelectorAll(`input[name="${q.id}"]`).forEach((inp,i)=>{
+      const lbl=inp.closest('.quiz-option');
+      if(i===QUIZ_ANSWERS[q.id]) lbl.classList.add('correct');
+      else if(i===quizAnswers[q.id]) lbl.classList.add('wrong');
+    });
+  });
+
+  document.getElementById('quiz-result').style.display='block';
+  document.getElementById('quiz-score-txt').textContent=`${score} / ${QUIZ_QUESTIONS.length}`;
+  document.getElementById('quiz-submit-btn').disabled=true;
+  document.getElementById('quiz-fb-ok').classList.add('show');
+
+  try {
+    await setDoc(doc(db, AULA_ID, currentUser.uid), {
+      name:  currentUser.displayName||currentUser.email,
+      email: currentUser.email,
+      quiz:  { answers:quizAnswers, score, total:QUIZ_QUESTIONS.length, submittedAt:new Date().toISOString() }
+    }, { merge:true });
+    toast(`✓ Quiz enviado! Nota: ${score}/${QUIZ_QUESTIONS.length}`);
+  } catch(e) { toast('Erro ao guardar. Tente novamente.'); }
+};
+
+// ── BUILD WRITTEN ─────────────────────────────────────────────────
+function buildWritten() {
+  const c=document.getElementById('written-container');
+  c.innerHTML=WRITTEN_QUESTIONS.map(q=>`
+    <div class="written-q ${q.full?'full':''}">
+      <label>${q.label}</label>
+      ${q.type==='textarea'
+        ?`<textarea id="${q.id}" placeholder="${q.placeholder}"></textarea>`
+        :`<input type="text" id="${q.id}" placeholder="${q.placeholder}"/>`}
+    </div>`).join('');
+}
+
+window.submitWritten = async () => {
+  const answers={};
+  let allFilled=true;
+  WRITTEN_QUESTIONS.forEach(q=>{
+    const val=document.getElementById(q.id)?.value.trim()||'';
+    answers[q.id]=val;
+    if(!val) allFilled=false;
+  });
+  if(!allFilled){ toast('Preencha todas as respostas antes de enviar!'); return; }
+  try {
+    await setDoc(doc(db, AULA_ID, currentUser.uid), {
+      name:    currentUser.displayName||currentUser.email,
+      email:   currentUser.email,
+      written: { ...answers, submittedAt:new Date().toISOString() }
+    }, { merge:true });
+    document.getElementById('written-fb-ok').classList.add('show');
+    document.getElementById('written-submit-btn').textContent='Update Writing';
+    toast('✓ Respostas enviadas com sucesso!');
+  } catch(e) { toast('Erro ao guardar. Tente novamente.'); }
+};
+</script>
+</body>
+</html>
